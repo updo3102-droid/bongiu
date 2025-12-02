@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Hộp quà - I Love You</title>
+  <style>
+    :root{--bg:#ffeef6;--pink:#ff74b8;--deep:#ff2d84;--paper:#fff;--shine:#ffffff55}
+    *{box-sizing:border-box}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(180deg,var(--bg),#fff);font-family:Inter, system-ui, Arial, sans-serif}
+
+    .stage{width:360px;max-width:90vw;text-align:center}
+    .gift{position:relative;width:300px;height:240px;margin:0 auto;perspective:1200px}
+
+    /* Box */
+    .box{
+      position:absolute;inset:45px 0 0 0;margin:auto;width:260px;height:180px;background:linear-gradient(180deg,#fff,#ffe3f1);border-radius:16px;box-shadow:0 22px 40px rgba(0,0,0,.18);overflow:visible;border:3px solid #ffd0e7;transition:transform .8s cubic-bezier(.2,.9,.32,1)}
+
+    /* Lid */
+    .lid{
+      position:absolute;left:0;right:0;top:-45px;height:80px;margin:auto;width:260px;background:linear-gradient(180deg,var(--pink),var(--deep));border-radius:18px;transform-origin:50% 100%;transition:transform .9s cubic-bezier(.2,.9,.32,1);box-shadow:0 14px 32px rgba(0,0,0,.15);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;border:3px solid #ffb7d9}
+
+    .ribbon{position:absolute;left:50%;top:-14px;transform:translateX(-50%);width:22px;height:90px;background:linear-gradient(180deg,var(--deep),#ff1776);border-radius:10px;box-shadow:inset 0 0 12px var(--shine)}
+
+    .bow{position:absolute;left:50%;top:-12px;transform:translateX(-50%);width:150px;height:40px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .bow .loop{width:36px;height:36px;background:radial-gradient(circle at 30% 30%,#fff6,transparent),linear-gradient(90deg,var(--pink),var(--deep));border-radius:60px;transform:rotate(-10deg);box-shadow:inset 0 -8px 10px rgba(255,255,255,.15)}
+    .bow .loop:nth-child(3){transform:rotate(10deg)}
+    .bow .knot{width:22px;height:22px;background:linear-gradient(90deg,var(--deep),#ff0f6e);border-radius:8px}
+
+    /* Heart keyhole */
+    .heart-key{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:14px;background:linear-gradient(180deg,#fff,#ffeaf6);display:flex;align-items:center;justify-content:center;box-shadow:0 10px 28px rgba(0,0,0,.12);border:2px solid #ffd6ea}
+
+    /* Open state */
+    .open .lid{transform:rotateX(125deg) translateY(-14px) scale(1.03)}
+    .open .box{transform:translateY(10px) scale(1.02)}
+
+    /* Message */
+    .message{position:absolute;inset:20px;display:flex;align-items:center;justify-content:center;opacity:0;transform:translateY(18px) scale(.95);transition:opacity .8s ease .35s, transform .8s ease .35s}
+    .open .message{opacity:1;transform:translateY(0) scale(1)}
+    .message h1{margin:0;font-size:32px;color:var(--deep);letter-spacing:1px;text-shadow:0 2px 4px #ffb1d4}
+    .message .sub{display:block;font-size:15px;color:#b33a6c;margin-top:10px}
+
+    /* Button */
+    .controls{margin-top:22px}
+    button{background:var(--pink);border:0;color:#fff;padding:12px 22px;border-radius:12px;font-weight:700;cursor:pointer;box-shadow:0 10px 24px rgba(255,66,140,.18);transition:transform .15s ease}
+    button:active{transform:translateY(2px)}
+  </style>
+</head>
+<body>
+  <main class="stage" aria-labelledby="title">
+    <h2 id="title" style="margin:0 0 12px 0;color:#b63b73;font-weight:700">Một món quà dành cho em</h2>
+
+    <div class="gift" id="gift">
+      <div class="lid" aria-hidden="true">
+        <div class="bow">
+          <div class="loop"></div>
+          <div class="knot"></div>
+          <div class="loop" style="transform:rotate(12deg)"></div>
+        </div>
+        <div class="ribbon"></div>
+        <span style="pointer-events:none">Open me</span>
+      </div>
+
+      <div class="box" role="region" aria-label="Hộp quà">
+        <div class="message" id="message">
+          <div>
+            <h1>I love you ❤️</h1>
+            <h2 style="margin-top:10px;font-size:20px;color:#ff4f9c;text-shadow:0 1px 3px #ffc6df">Chào buổi sáng Khanh Linh ❤</h2>
+            
+          </div>
+        </div>
+        
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="toggle">Mở hộp</button>
+    </div>
+  </main>
+
+  <script>
+    const gift = document.getElementById('gift');
+    const btn = document.getElementById('toggle');
+    const message = document.getElementById('message');
+
+    function setOpen(open){
+      if(open){
+        gift.classList.add('open');
+        btn.textContent = 'Đóng hộp';
+        btn.setAttribute('aria-pressed','true');
+      }else{
+        gift.classList.remove('open');
+        btn.textContent = 'Mở hộp';
+        btn.setAttribute('aria-pressed','false');
+      }
+    }
+
+    // toggle on button click or on pressing Enter/Space when focused
+    btn.addEventListener('click',()=>setOpen(!gift.classList.contains('open')));
+
+    // also open by clicking the lid or the box
+    gift.addEventListener('click',(e)=>{
+      // ignore clicks on button
+      if(e.target.closest('button')) return;
+      setOpen(!gift.classList.contains('open'));
+    });
+
+    // keyboard accessibility
+    btn.addEventListener('keydown',(e)=>{
+      if(e.key === 'Enter' || e.key === ' '){
+        e.preventDefault();
+        btn.click();
+      }
+    });
+  </script>
+</body>
+</html>
